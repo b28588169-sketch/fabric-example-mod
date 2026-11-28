@@ -58,7 +58,7 @@ final class Crawler {
 	void stop(Minecraft mc, String why) {
 		running = false;
 		pending = Pending.NONE;
-		if (mc.player != null && mc.screen instanceof AbstractContainerScreen<?>) mc.player.closeContainer();
+		if (mc.player != null && Say.screen(mc) instanceof AbstractContainerScreen<?>) mc.player.closeContainer();
 		Say.say(why + " (" + results.size() + " entries kept - use /shopscan copy)");
 	}
 
@@ -77,7 +77,7 @@ final class Crawler {
 		if (mc.player == null || mc.gameMode == null) { running = false; return; }
 		if (cooldown > 0) { cooldown--; return; }
 
-		if (!(mc.screen instanceof AbstractContainerScreen<?> cs)) {
+		if (!(Say.screen(mc) instanceof AbstractContainerScreen<?> cs)) {
 			if (++wait > cfg.timeoutTicks) {
 				stop(mc, pending == Pending.OPEN ? "No shop menu opened by /" + cfg.shopCommand : "The menu closed unexpectedly");
 			}
@@ -207,7 +207,7 @@ final class Crawler {
 	private void finish(Minecraft mc) {
 		running = false;
 		pending = Pending.NONE;
-		if (mc.screen instanceof AbstractContainerScreen<?>) mc.player.closeContainer();
+		if (Say.screen(mc) instanceof AbstractContainerScreen<?>) mc.player.closeContainer();
 		Say.say("Scan complete: " + results.size() + " items from " + menus + " menus.");
 		if (cfg.autoCopy && !results.isEmpty()) {
 			String out = Exporter.render(results.values(), cfg.format);
